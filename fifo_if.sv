@@ -17,13 +17,15 @@ interface fifo_if #(parameter WIDTH=8, parameter DEPTH = 32) (input logic CLOCK)
   logic   [ADDRESS:0]   USE_DW;
   logic   [WIDTH-1:0]   DATA_IN;
   logic   [WIDTH-1:0]   DATA_OUT;
-  logic F_EMPTY_N;   // Flag de vacío, activo a nivel bajo
-  logic F_FULL_N;     // Flag de lleno, activo a nivel bajo
+  logic                 F_EMPTY_N;   // Flag de vacío, activo a nivel bajo
+  logic                 F_FULL_N;     // Flag de lleno, activo a nivel bajo
 
 
 // SECCION 4: 3 CLOCKINGS
 /* 4.1 definición clocking px. Lo monitoriza todo. Todos son entradas. Usar skew de 1ns*/   
   clocking px @(posedge CLOCK);
+    input     #1ns RESET_N;
+    input     #1ns CLEAR_N;
     input     #1ns DATA_OUT;
     input     #1ns DATA_IN;
     input     #1ns F_FULL_N; 
@@ -35,11 +37,8 @@ interface fifo_if #(parameter WIDTH=8, parameter DEPTH = 32) (input logic CLOCK)
 
   //4.2 definición clocking tx. Solo afecta a señales de estimulo a generar. 
 clocking tx @(posedge CLOCK);
-    output     #2ns DATA_OUT;
+    output     #2ns CLEAR_N;
     output     #2ns DATA_IN;
-    output     #2ns F_FULL_N; 
-    output     #2ns F_EMPTY_N; 
-    output     #2ns USE_DW;
     output     #2ns READ;    
     output     #2ns WRITE;
 endclocking:tx;

@@ -10,24 +10,27 @@ module tb_fifo_RCSG();
 // Definicion de parametros superiores                                        
 parameter DEPTH=32, WIDTH=8;
 // Definicion de senales e interconexion
-logic  CLOCK, RESET_N, CLEAR_N, READ, WRITE, F_FULL_N, F_EMPTY_N;
-logic  [WIDTH-1:0] DATA_IN;
-logic  [WIDTH-1:0] DATA_OUT;
-logic  [$clog2(DEPTH+1)-1:0] USE_DW;
+logic  CLOCK, RESET_N, CLEAR_N, READ, WRITE;
 
-fifo_if interfaz(.CLOCK(CLOCK));  // (1) instanciacion del interfaz
-FIFO_top_duv duv (.bus(interfaz));// (2)instanciacion del disenyo                  
+fifo_if #(WIDTH, DEPTH) interfaz(.CLOCK(CLOCK));  // (1) instanciacion del interfaz
+FIFO_top_duv #(WIDTH, DEPTH) duv (.bus(interfaz));// (2)instanciacion del disenyo                  
+
 always                            // (3) CLOCK
 begin
 	CLOCK   = 1'b0;
 	CLOCK   = #50 1'b1;
 	#50;
 end 
+                                // (4) Almacenamiento de senales en formato vcd. (opcional)
 
-FIFO_Testaleatorio1 TEST_RESET;
-// (5) TEST
-initial
-begin
-TEST_RESET.t1();
+FIFO_Testaleatorio1 #(WIDTH, DEPTH) TEST_preliminar; // (5) TEST. Declaracion del handle
+initial begin
+
+TEST_preliminar = new(interfaz.driver, interfaz.monitor);// Se inicializa el objeto y se pasa la interfaz 'interfaz'	
+TEST_preliminar.run_pruebas_preliminares();
+// TEST_preliminar.test_cobertura_basico();
+#1000ns;
+$finish;
 end 
+
 endmodule
